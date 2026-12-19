@@ -1,0 +1,31 @@
+# ~/.config/tmuxinator/nodejs-specialist.yml
+# Uso: tmuxinator start nodejs-specialist
+
+name: nodejs-specialist
+root: ~/Developer/study/pratice/nodejs/nodejs-specialist
+
+startup_window: Professor
+startup_pane: 0
+windows:
+  - Professor:
+      panes:
+        - claude
+  - Codigo:
+      layout: main-vertical
+      panes:
+        - editor:
+            - clear
+            - ${EDITOR:-nvim} .
+        - run:
+            - clear
+            - node -v
+  - Progresso:
+      layout: even-horizontal
+      panes:
+        - sessao:
+            - watch -n 5 cat progress/current-session.json
+        - notas:
+            - cd notes
+  - Docker:
+      panes:
+        - clear

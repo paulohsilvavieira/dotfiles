@@ -1,0 +1,89 @@
+# ~/.config/tmuxinator/mybitcoin.yml
+# Uso: tmuxinator start mybitcoin
+#
+# Ordem de subida: exploradores (bitcoin + ethereum) -> wallet-hub -> aplicação.
+# O wallet-hub entra na rede docker do bitcoin-local-explorer, então precisa
+# subir depois dele.
+
+name: Ptech - MyBitcoin
+root: ~/Developer/ptech-sistemas/projects/mybitcoin-project
+
+# Nada sobe com --build (o `make up` dos exploradores builda sempre); só builda se a
+# imagem não existir. Para rebuildar: `docker compose up -d --build` no projeto.
+on_project_start: |
+  (cd bitcoin-local-explorer && docker compose -f docker-compose.yml -f docker-compose.local.yml --env-file local.env up -d) 2>/dev/null || true
+  (cd ethereum-local-explorer && docker compose -f docker-compose.yml -f docker-compose.local.yml --env-file local.env up -d) 2>/dev/null || true
+  (cd wallet-hub && BITCOIN_NETWORK_NAME=bitcoin-local-explorer_default docker compose up -d) 2>/dev/null || true
+  (cd mybitcoin && docker compose up -d app) 2>/dev/null || true
+  code mybitcoin 2>/dev/null || true
+# on_project_exit/stop não disparam em `tmux kill-session`; por isso o hook
+# session-closed (registrado em mybitcoin-hook.sh) para tudo do projeto
+# (app, wallet-hub e exploradores com fullnodes) via mybitcoin-stop.sh.
+
+startup_window: Backend
+startup_pane: 0
+windows:
+  - Backend:
+      root: ~/Developer/ptech-sistemas/projects/mybitcoin-project/mybitcoin
+      layout: main-vertical
+      panes:
+        - server:
+            - ~/.config/tmuxinator/mybitcoin-hook.sh
+            - clear
+            - docker compose logs -f --tail 100 app
+        - shell:
+  - Claude:
+      root: ~/Developer/ptech-sistemas/projects/mybitcoin-project
+      panes:
+        - claude
+  
+  - Frontend:
+      root: ~/Developer/ptech-sistemas/projects/mybitcoin-project/mybitcoin
+      layout: main-vertical
+      panes:
+        - server:
+            - clear
+            - pnpm --filter mybitcoin-front dev
+        - shell:
+  - Mobile:
+      root: ~/Developer/ptech-sistemas/projects/mybitcoin-project/mybitcoin
+      layout: main-vertical
+      panes:
+        - server:
+            - clear
+            - pnpm --filter mybitcoin-app start
+        - shell:
+  - Explorers:
+      root: ~/Developer/ptech-sistemas/projects/mybitcoin-project
+      layout: even-horizontal
+      panes:
+        - bitcoin:
+            - cd bitcoin-local-explorer
+            - make logs
+        - ethereum:
+            - cd ethereum-local-explorer
+            - make logs
+  - Wallet-Hub:
+      root: ~/Developer/ptech-sistemas/projects/mybitcoin-project/wallet-hub
+      layout: main-vertical
+      panes:
+        - logs:
+            - docker compose logs -f --tail 50 wallet-hub
+        - shell:
+  - Tests:
+      root: ~/Developer/ptech-sistemas/projects/mybitcoin-project/mybitcoin
+      layout: even-horizontal
+      panes:
+        - api:
+            - clear
+            - pnpm --filter mybitcoin-api test:watch
+        - front:
+            - clear
+            - pnpm --filter mybitcoin-front test:watch
+        - app:
+            - clear
+            - 'pnpm --filter mybitcoin-app test:watch 2>/dev/null || echo "mybitcoin-app - sem script de teste configurado ainda"'
+  - git:
+      root: ~/Developer/ptech-sistemas/projects/mybitcoin-project/mybitcoin
+      panes:
+        - lazygit || git status

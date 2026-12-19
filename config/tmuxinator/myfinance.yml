@@ -1,0 +1,45 @@
+# ~/.config/tmuxinator/myfinance.yml
+
+name: Ptech - MyFinance
+root: ~/Developer/ptech-sistemas/projects/myfinance
+
+on_project_start: |
+  pnpm db:up 2>/dev/null || true
+  code . 2>/dev/null || true
+on_project_exit: pnpm db:down 2>/dev/null || true
+
+startup_window: Claude
+startup_pane: 0
+windows:
+  - Claude:
+      panes:
+        - claude
+  - App:
+      layout: main-vertical
+      panes:
+        - web:
+            - clear
+            - pnpm --filter @myfinance/web dev
+        - mobile:
+            - clear
+            - pnpm --filter @myfinance/mobile start
+        - api:
+            - clear
+            - docker compose --env-file apps/web/.env.local logs -f api
+  - Banco:
+      layout: main-vertical
+      panes:
+        - logs:
+            - clear
+            - docker compose --env-file .env.local logs -f db
+        - prisma:
+  - Tests:
+      layout: even-horizontal
+      panes:
+        - unit:
+            - clear
+            - pnpm exec vitest
+        - e2e:
+  - git:
+      panes:
+        - lazygit || git status

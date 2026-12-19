@@ -1,0 +1,40 @@
+[user]
+	name = Paulo Henrique
+	email = paulo.hsilvavieira@gmail.com
+	signingkey = 2EAB65F7232BE9F5
+[init]
+	defaultBranch = main
+[core]
+	editor= nvim
+[filter "lfs"]
+	clean = git-lfs clean -- %f
+	smudge = git-lfs smudge -- %f
+	process = git-lfs filter-process
+	required = true
+[commit]
+	gpgsign = true
+[pull]
+	rebase = false
+[gui]
+	pruneduringfetch = true
+[smartgit "submodule"]
+	fetchalways = false
+	update = true
+	initializenew = true
+[push]
+	recurseSubmodules = check
+	autoSetupRemote = true
+[alias]
+	s= !git status -s
+	c= !git commit -m
+	l= !git log --pretty=format:'%C(blue)%h%C(red)%d  %C(white)%s %C(cyan)[%cn] %C(green)%cr'
+	ai-commit = !git diff --staged | claude \"Return only the plain commit message text in Conventional Commits format, written in English, with no markdown, no backticks, no code blocks, no quotes, no Co-Authored-By line, just the message text itself\" | grep -v '^```' | grep -v 'Co-Authored-By' | git commit -F -
+
+[tag]
+	gpgSign = true
+[credential "https://github.com"]
+	helper = 
+	helper = !/usr/bin/gh auth git-credential
+[credential "https://gist.github.com"]
+	helper = 
+	helper = !/usr/bin/gh auth git-credential

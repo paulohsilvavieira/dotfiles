@@ -1,0 +1,52 @@
+# Copie para ~/.config/tmuxinator/<projeto>.yml e ajuste.
+# Criar novo:  tmuxinator new <projeto>     (abre no $EDITOR)
+# Rodar:       tmuxinator start <projeto>   /  parar: tmux kill-session -t <projeto>
+name: PROJETO
+root: ~/Developer/CAMINHO
+
+# opcional: sobe dependências uma vez ao criar a sessão
+# on_project_start: docker compose up -d
+# on_project_exit:  docker compose stop
+
+startup_window: code
+startup_pane: 1
+
+# Janelas (windows) = abas do tmux, trocadas com Ctrl-b <num> ou Ctrl-b n/p.
+windows:
+  # Aba 1 "code" — layout main-vertical: pane grande à ESQUERDA (index 0 = "editor",
+  # nvim) + coluna à DIREITA dividida em 2: "server" (npm run dev) em cima e
+  # "shell" (terminal livre) embaixo.
+  #
+  #   ┌───────────────────────────┬───────────────┐
+  #   │                           │ 1: server     │
+  #   │ 0: editor                 │ npm run dev   │
+  #   │ nvim .                    ├───────────────┤
+  #   │                           │ 2: shell      │
+  #   │                           │ (livre)       │
+  #   └───────────────────────────┴───────────────┘
+  - code:
+      layout: main-vertical   # editor grande à esquerda, panes à direita
+      panes:
+        - editor:
+            - nvim .
+        - server:
+            - npm run dev
+        - shell:
+  # Aba 2 "test" — sem layout customizado, pane único (tela toda) rodando testes em watch.
+  #
+  #   ┌───────────────────────────────────────────┐
+  #   │ 0: npm test -- --watch                    │
+  #   │                                           │
+  #   └───────────────────────────────────────────┘
+  - test:
+      panes:
+        - npm test -- --watch
+  # Aba 3 "git" — pane único (tela toda), abrindo lazygit (ou git status como fallback).
+  #
+  #   ┌───────────────────────────────────────────┐
+  #   │ 0: lazygit  (fallback: git status)        │
+  #   │                                           │
+  #   └───────────────────────────────────────────┘
+  - git:
+      panes:
+        - lazygit || git status

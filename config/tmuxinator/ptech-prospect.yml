@@ -1,0 +1,46 @@
+# ~/.config/tmuxinator/ptech-prospect.yml
+# Uso: tmuxinator start ptech-prospect
+
+name: Ptech - Prospect
+root: ~/Developer/ptech-sistemas/projects/ptech-prospect
+
+on_project_start: |
+  docker compose up -d 2>/dev/null || true
+  code . 2>/dev/null || true
+on_project_exit: docker compose stop 2>/dev/null || true
+
+startup_window: Claude
+startup_pane: 0
+windows:
+  - Claude:
+      panes:
+        - claude
+  - App:
+      layout: main-vertical
+      panes:
+        - web:
+            - clear
+            - npm run dev -w @ptech/web
+        - api:
+            - clear
+            - docker compose logs -f --tail 20 api
+        - shell:
+  - Banco:
+      layout: even-horizontal
+      panes:
+        - logs:
+            - clear
+            - docker compose logs -f --tail 20 postgres redis
+        - prisma:
+            - cd apps/api
+  - Tests:
+      layout: even-horizontal
+      panes:
+        - unit:
+            - clear
+            - npm run test -w @ptech/api -- --watch
+        - e2e:
+            - cd apps/api
+  - git:
+      panes:
+        - lazygit || git status

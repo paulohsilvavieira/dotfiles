@@ -1,0 +1,28 @@
+# ~/.config/tmuxinator/rust-mastery.yml
+# Uso: tmuxinator start rust-mastery   |   parar: tmux kill-session -t rust-mastery
+
+name: rust-mastery
+root: ~/Developer/study/rust/rust-mastery
+
+startup_window: Claude
+startup_pane: 0
+
+windows:
+  # Professor/mentor: lê CLAUDE.md e PROGRESS.md ao iniciar
+  - Claude:
+      panes:
+        - claude
+  # Código: editor grande à esquerda, terminal livre à direita (cd para o exercício e rode cargo run/test)
+  #
+  #   ┌───────────────────────────┬───────────────┐
+  #   │ 0: editor (nvim .)        │ 1: shell      │
+  #   │                           │ cargo run     │
+  #   │                           │ cargo test    │
+  #   └───────────────────────────┴───────────────┘
+  - code:
+      layout: main-vertical
+      panes:
+        - editor:
+            - nvim .
+        - shell:
+            - clear

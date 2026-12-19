@@ -1,0 +1,6 @@
+*.tar.gpg
+*.gpg
+*.jks
+id_*
+!*.pub
+.DS_Store

@@ -1,0 +1,7 @@
+# nome-da-pasta  url-do-repo        (nome = pasta em ~/.config e valor de NVIM_APPNAME)
+# Linhas com # são ignoradas. Descomente para instalar.
+nvim            https://github.com/paulohsilvavieira/lazyvim.git
+# nvim-kickstart  https://github.com/nvim-lua/kickstart.nvim.git
+# nvim-lazyvim    https://github.com/LazyVim/starter.git
+# nvim-nvchad     https://github.com/NvChad/starter.git
+# nvim-astro      https://github.com/AstroNvim/template.git
