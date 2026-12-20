@@ -5,3 +5,5 @@ Nova máquina (Linux/WSL/macOS):
 3. `gh auth login`
 
 Atualizar o backup de segredos: `scripts/backup-secrets.sh` (nunca commitar o `.tar.gpg` aqui).
+
+Fonte: **MesloLGS Nerd Font** (instalada pelo install.sh). No VS Code use exatamente `MesloLGS Nerd Font` em `terminal.integrated.fontFamily` e reinicie o app.

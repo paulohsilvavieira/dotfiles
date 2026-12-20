@@ -25,6 +25,16 @@ elif command -v dnf >/dev/null; then
   sudo dnf install -y git gnupg2 neovim tmux zsh fzf ripgrep gh tmuxinator
 fi
 
+# fonte: Meslo Nerd Font (terminal/VS Code: "MesloLGS Nerd Font")
+if [ "$OS" = Darwin ]; then
+  command -v brew >/dev/null && brew install --cask font-meslo-lg-nerd-font || true
+elif ! fc-list 2>/dev/null | grep -qi "MesloLGS Nerd Font"; then
+  FD="$HOME/.local/share/fonts/MesloNerdFont"; mkdir -p "$FD"
+  if curl -fsSL -o /tmp/Meslo.zip https://github.com/ryanoasis/nerd-fonts/releases/latest/download/Meslo.zip && unzip -qo /tmp/Meslo.zip -d "$FD"; then
+    fc-cache -f && echo "fonte Meslo instalada (reinicie o VS Code)"
+  else echo "aviso: falha ao baixar a fonte Meslo"; fi
+fi
+
 # home
 for f in .tmux.conf .gitconfig .zshrc .bashrc; do link "$DOT/home/$f" "$HOME/$f"; done
 [ "$OS" = Darwin ] && [ -f "$DOT/home/.zshrc.mac" ] && link "$DOT/home/.zshrc.mac" "$HOME/.zshrc"
