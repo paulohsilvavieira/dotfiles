@@ -50,6 +50,9 @@ fi
 # neovim (repo próprio)
 "$DOT/scripts/nvim-distros.sh"
 
+# spaceship: mostrar versão do Docker também com compose.yml / Dockerfile.*
+"$DOT/scripts/patch-spaceship.sh" || true
+
 # gpg: pinentry no macOS + chave pública
 if [ "$OS" = Darwin ]; then
   mkdir -p ~/.gnupg && chmod 700 ~/.gnupg
